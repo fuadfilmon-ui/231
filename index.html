@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>King Bingo Professional</title>
+    <style>
+        :root { --gold: #ffcc00; --bg: #0b0e11; --card-dark: #1c2128; --white: #ffffff; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', sans-serif; margin: 0; text-align: center; }
+
+        /* Registration & Admin Top */
+        #registration { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .reg-box { background: var(--card-dark); padding: 25px; border-radius: 15px; border: 1px solid var(--gold); width: 85%; max-width: 350px; }
+        .admin-entry { margin-bottom: 20px; color: var(--gold); cursor: pointer; font-size: 12px; text-decoration: underline; }
+
+        /* Top Bar */
+        .top-bar { background: #000; padding: 10px; display: flex; justify-content: space-around; border-bottom: 2px solid var(--gold); sticky: top; }
+        .stat-item { font-size: 11px; }
+        .stat-item span { display: block; color: var(--gold); font-size: 15px; font-weight: bold; }
+
+        /* Card Selector */
+        .grid-400 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; max-height: 200px; overflow-y: auto; background: #111; padding: 8px; margin: 10px; border-radius: 8px; }
+        .card-num { background: #2c3e50; padding: 8px 0; border-radius: 4px; font-size: 11px; cursor: pointer; }
+        .card-num.selected { background: var(--gold); color: black; font-weight: bold; }
+
+        /* 5x5 Bingo Card Display */
+        .preview-card { background: var(--white); color: black; width: 280px; margin: 15px auto; border-radius: 8px; padding: 10px; display: none; box-shadow: 0 0 15px var(--gold); }
+        .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+        .bingo-cell { border: 1px solid #ccc; height: 40px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+        .free-cell { background: #27ae60; color: white; }
+
+        /* Action Buttons */
+        .actions { display: flex; gap: 10px; padding: 10px; justify-content: center; }
+        .btn-act { flex: 1; padding: 12px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; color: white; }
+        .dep-btn { background: #2ecc71; }
+        .with-btn { background: #e74c3c; }
+        .join-game { background: linear-gradient(to right, #f39c12, #d35400); width: 90%; padding: 15px; border-radius: 30px; margin: 10px 0; font-size: 18px; display: none; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--card-dark); width: 90%; max-width: 350px; padding: 20px; border-radius: 12px; border: 2px solid var(--gold); z-index: 3000; }
+        input { width: 95%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #444; background: #000; color: white; }
+    </style>
+</head>
+<body>
+
+<div id="registration">
+    <div class="admin-entry" onclick="openAdmin()">OWNER / ADMIN ACCESS</div>
+    <div class="reg-box">
+        <h2 style="color: var(--gold); margin-top: 0;">KING BINGO</h2>
+        <input type="text" id="reg-id" placeholder="ID ቁጥር ያስገቡ...">
+        <button onclick="handleReg()" style="width:100%; background:var(--gold); padding:12px; border:none; border-radius:5px; font-weight:bold; cursor:pointer;">ይመዝገቡ</button>
+    </div>
+</div>
+
+<div id="main-ui" style="display:none;">
+    <div class="top-bar">
+        <div class="stat-item">WALLET <span id="w-bal">50.00</span></div>
+        <div class="stat-item">STAKE <span>10.00</span></div>
+        <div class="stat-item">ID <span id="display-id">#--</span></div>
+    </div>
+
+    <div class="actions">
+        <button class="btn-act dep-btn" onclick="openModal('dep-modal')">DEPOSIT</button>
+        <button class="btn-act with-btn" onclick="openModal('with-modal')">WITHDRAW</button>
+    </div>
+
+    <h3 style="color:var(--gold); font-size:16px;">ካርቴላ ይምረጡ (1-400)</h3>
+    <div class="grid-400" id="selection-grid"></div>
+
+    <div class="preview-card" id="card-preview">
+        <div style="font-weight:bold; margin-bottom:5px;">የተመረጠ ካርቴላ - 5x5</div>
+        <div class="bingo-grid" id="bingo-cells"></div>
+    </div>
+
+    <button class="join-game" id="join-btn" onclick="alert('ጨዋታው በቅርቡ ይጀምራል!')">JOIN GAME</button>
+</div>
+
+<div id="dep-modal" class="modal">
+    <h3 style="color:#2ecc71;">DEPOSIT (ገንዘብ ማስገቢያ)</h3>
+    <p style="font-size:13px;">እባክዎ በ <b>0998012433 (Telebirr)</b> ይላኩ።</p>
+    <p style="font-size:12px; color:#aaa;">የከፈሉበትን Screenshot እና ID ቁጥርዎን ለ Admin ይላኩ።</p>
+    <input type="number" id="dep-amount" placeholder="የላኩት መጠን">
+    <button class="btn-act dep-btn" style="width:100%;" onclick="sendToTelegram('Deposit')">ለ Admin አሳውቅ</button>
+    <button onclick="closeModal('dep-modal')" style="background:none; border:none; color:white; margin-top:10px;">ዝጋ</button>
+</div>
+
+<div id="with-modal" class="modal">
+    <h3 style="color:#e74c3c;">WITHDRAW (ገንዘብ ማውጫ)</h3>
+    <p style="font-size:12px;">ዝቅተኛ የማውጫ መጠን 100 ብር ነው።</p>
+    <input type="number" id="with-amount" placeholder="የሚወጣ መጠን">
+    <input type="text" id="with-account" placeholder="የሚላክበት ስልክ/አካውንት">
+    <button class="btn-act with-btn" style="width:100%;" onclick="sendToTelegram('Withdraw')">ጥያቄ አቅርብ</button>
+    <button onclick="closeModal('with-modal')" style="background:none; border:none; color:white; margin-top:10px;">ዝጋ</button>
+</div>
+
+<script>
+    const BOT_TOKEN = "7617206551:AAHCRStJkYYgpGq1uMlTDUYxwLCBk6MXFSI";
+    const CHAT_ID = "8165508430";
+    let selectedCards = [];
+
+    // Registration
+    function handleReg() {
+        const id = document.getElementById('reg-id').value;
+        if(!id) return alert("እባክዎ ID ያስገቡ!");
+        localStorage.setItem('k_id', id);
+        document.getElementById('registration').style.display = 'none';
+        document.getElementById('main-ui').style.display = 'block';
+        document.getElementById('display-id').innerText = "#" + id;
+        initGrid();
+    }
+
+    // Grid 400
+    function initGrid() {
+        const grid = document.getElementById('selection-grid');
+        for(let i=1; i<=400; i++) {
+            let d = document.createElement('div');
+            d.className = 'card-num';
+            d.innerText = i;
+            d.onclick = () => selectCard(i, d);
+            grid.appendChild(d);
+        }
+    }
+
+    function selectCard(num, el) {
+        if(selectedCards.includes(num)) {
+            selectedCards = selectedCards.filter(c => c !== num);
+            el.classList.remove('selected');
+        } else {
+            if(selectedCards.length >= 3) return alert("ከ 3 በላይ አይቻልም!");
+            selectedCards.push(num);
+            el.classList.add('selected');
+        }
+        if(selectedCards.length > 0) {
+            show5x5();
+            document.getElementById('join-btn').style.display = 'block';
+        } else {
+            document.getElementById('card-preview').style.display = 'none';
+            document.getElementById('join-btn').style.display = 'none';
+        }
+    }
+
+    // 5x5 Bingo Logic (B:1-15, I:16-30, N:31-45, G:46-60, O:61-75)
+    function show5x5() {
+        const container = document.getElementById('bingo-cells');
+        document.getElementById('card-preview').style.display = 'block';
+        container.innerHTML = "";
+        
+        const gen = (min, max) => {
+            let a = []; while(a.length<5){ let r=Math.floor(Math.random()*(max-min+1))+min; if(!a.includes(r))a.push(r); } return a;
+        }
+        
+        const cols = [gen(1,15), gen(16,30), gen(31,45), gen(46,60), gen(61,75)];
+        for(let r=0; r<5; r++) {
+            for(let c=0; c<5; c++) {
+                let val = (r===2 && c===2) ? "*" : cols[c][r];
+                let cls = (r===2 && c===2) ? "bingo-cell free-cell" : "bingo-cell";
+                container.innerHTML += `<div class="${cls}">${val}</div>`;
+            }
+        }
+    }
+
+    // Telegram Bot Integration
+    function sendToTelegram(type) {
+        const id = localStorage.getItem('k_id');
+        let msg = "";
+        if(type === 'Deposit') {
+            const amt = document.getElementById('dep-amount').value;
+            msg = `💰 DEPOSIT REQUEST\nID: ${id}\nAmount: ${amt} ETB\nStatus: Pending Screenshot`;
+        } else {
+            const amt = document.getElementById('with-amount').value;
+            const acc = document.getElementById('with-account').value;
+            if(amt < 100) return alert("ዝቅተኛው 100 ብር ነው።");
+            msg = `💸 WITHDRAW REQUEST\nID: ${id}\nAmount: ${amt} ETB\nAccount: ${acc}`;
+        }
+
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=${encodeURIComponent(msg)}`;
+        fetch(url).then(() => {
+            alert("ጥያቄዎ ለ Admin ተልኳል።");
+            closeModal(type === 'Deposit' ? 'dep-modal' : 'with-modal');
+        });
+    }
+
+    function openModal(m) { document.getElementById(m).style.display = 'block'; }
+    function closeModal(m) { document.getElementById(m).style.display = 'none'; }
+    function openAdmin() { 
+        let p = prompt("Admin Password:"); 
+        if(p === "fuadjemal21@#") alert("Admin Access Granted"); 
+    }
+
+    window.onload = () => { if(localStorage.getItem('k_id')) handleReg(); };
+</script>
+
+</body>
+</html>
